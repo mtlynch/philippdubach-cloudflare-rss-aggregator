@@ -1,14 +1,20 @@
 // Landing page HTML template
-import { Env } from './types';
+import { Env } from "./types";
 
 export async function generateLandingPage(env: Env): Promise<string> {
   // Get stats
-  const feedCount = await env.DB.prepare('SELECT COUNT(*) as count FROM feeds WHERE rank IS NOT NULL').first<{count: number}>();
-  const entryCount = await env.DB.prepare('SELECT COUNT(*) as count FROM entries').first<{count: number}>();
-  const lastUpdate = await env.DB.prepare('SELECT MAX(last_fetched) as last_fetched FROM feeds WHERE rank IS NOT NULL').first<{last_fetched: string | null}>();
+  const feedCount = await env.DB.prepare(
+    "SELECT COUNT(*) as count FROM feeds WHERE rank IS NOT NULL",
+  ).first<{ count: number }>();
+  const entryCount = await env.DB.prepare(
+    "SELECT COUNT(*) as count FROM entries",
+  ).first<{ count: number }>();
+  const lastUpdate = await env.DB.prepare(
+    "SELECT MAX(last_fetched) as last_fetched FROM feeds WHERE rank IS NOT NULL",
+  ).first<{ last_fetched: string | null }>();
 
   const baseUrl = env.BASE_URL;
-  
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -160,7 +166,7 @@ export async function generateLandingPage(env: Env): Promise<string> {
     </a>
   </footer>
   <script>
-    const lastFetched = '${lastUpdate?.last_fetched || ''}';
+    const lastFetched = '${lastUpdate?.last_fetched || ""}';
     if (lastFetched) {
       const date = new Date(lastFetched);
       document.getElementById('lastUpdate').textContent = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});

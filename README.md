@@ -37,12 +37,14 @@ npx wrangler secret put ADMIN_TOKEN
 The import scripts expect two CSV files in the parent directory (not included in repo):
 
 **`feeds.csv`** - List of RSS/Atom feeds:
+
 ```csv
 name,url
 Blog Name,https://example.com/feed.xml
 ```
 
 **`top100.csv`** - Tab-separated rankings:
+
 ```
 rank	domain	...	author
 1	example.com	...	Author Name
@@ -71,6 +73,7 @@ Protected endpoints (`/api/trigger-fetch`, `/api/subscribers`) require `Authoriz
 ## Configuration
 
 In `wrangler.toml`:
+
 - `ITEMS_PER_FEED` (default: 50) - Max items per source
 - `RETENTION_DAYS` (default: 30) - Entry retention period
 

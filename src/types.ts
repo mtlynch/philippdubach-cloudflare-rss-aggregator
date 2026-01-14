@@ -7,8 +7,8 @@ export interface Env {
   FEEDS_BUCKET: R2Bucket;
   ITEMS_PER_FEED: string;
   RETENTION_DAYS: string;
-  BASE_URL: string;  // Base URL for feed self-links
-  ADMIN_TOKEN?: string;  // Secret for API auth
+  BASE_URL: string; // Base URL for feed self-links
+  ADMIN_TOKEN?: string; // Secret for API auth
 }
 
 export interface Feed {
@@ -32,7 +32,7 @@ export interface Entry {
   feed_id: number;
   title: string;
   link: string;
-  permalink: string | null;  // Blog's own URL (for linkblogs)
+  permalink: string | null; // Blog's own URL (for linkblogs)
   published: string | null;
   updated: string | null;
   summary: string | null;
@@ -59,7 +59,7 @@ export interface ParsedFeedItem {
   id: string;
   title: string;
   link: string;
-  permalink?: string;  // Blog's own URL (for linkblogs like Daring Fireball)
+  permalink?: string; // Blog's own URL (for linkblogs like Daring Fireball)
   published?: string;
   updated?: string;
   summary?: string;
@@ -78,35 +78,39 @@ export interface ParsedFeed {
  * Matches any variation of "sponsor" (sponsor, sponsored, sponsoring, etc.)
  * in title, summary, content, or tags - case insensitive.
  */
-export function isSponsored(item: ParsedFeedItem | Entry | EntryWithFeed): boolean {
+export function isSponsored(
+  item: ParsedFeedItem | Entry | EntryWithFeed,
+): boolean {
   // Pattern matches: sponsor, sponsored, sponsoring, sponsors, [sponsor], etc.
   const sponsorPattern = /sponsor/i;
-  
-  const fieldsToCheck = [
-    item.title,
-    item.summary,
-    item.content,
-  ];
-  
+
+  const fieldsToCheck = [item.title, item.summary, item.content];
+
   // Check text fields
   for (const field of fieldsToCheck) {
     if (field && sponsorPattern.test(field)) {
       return true;
     }
   }
-  
+
   // Check tags (handle both array and JSON string formats)
   if (item.tags) {
-    const tagsArray = Array.isArray(item.tags) 
-      ? item.tags 
-      : (() => { try { return JSON.parse(item.tags as string); } catch { return []; } })();
-    
+    const tagsArray = Array.isArray(item.tags)
+      ? item.tags
+      : (() => {
+          try {
+            return JSON.parse(item.tags as string);
+          } catch {
+            return [];
+          }
+        })();
+
     for (const tag of tagsArray) {
-      if (typeof tag === 'string' && sponsorPattern.test(tag)) {
+      if (typeof tag === "string" && sponsorPattern.test(tag)) {
         return true;
       }
     }
   }
-  
+
   return false;
 }

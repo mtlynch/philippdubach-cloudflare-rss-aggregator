@@ -15,13 +15,21 @@
     "kv:create": "wrangler kv:namespace create CACHE",
     "queue:create": "wrangler queues create feed-fetch-queue",
     "r2:create": "wrangler r2 bucket create rss-feeds",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["rss", "cloudflare", "workers", "aggregator"],
+  "keywords": [
+    "rss",
+    "cloudflare",
+    "workers",
+    "aggregator"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260113.0",
+    "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "wrangler": "^4.58.0"
   },

@@ -15,13 +15,15 @@
     "kv:create": "wrangler kv:namespace create CACHE",
     "queue:create": "wrangler queues create feed-fetch-queue",
     "r2:create": "wrangler r2 bucket create rss-feeds",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx"
   },
   "keywords": ["rss", "cloudflare", "workers", "aggregator"],
   "author": "",
   "license": "MIT",
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260113.0",
+    "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "wrangler": "^4.58.0"
   },

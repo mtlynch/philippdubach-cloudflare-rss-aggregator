@@ -48,16 +48,12 @@ export async function generateFeed(
   const requestedLimit = itemsPerFeed * config.maxRank;
   const actualLimit = Math.min(requestedLimit, MAX_ENTRIES);
   
-  // Get recent entries from ranked feeds, excluding sponsored content at SQL level
+  // Get recent entries from ranked feeds
   const entries = await env.DB.prepare(`
     SELECT e.*, f.name as feed_name, f.rank as feed_rank
     FROM entries e
     JOIN feeds f ON e.feed_id = f.id
     WHERE f.rank IS NOT NULL AND f.rank <= ?
-      AND e.title NOT LIKE '%sponsor%'
-      AND e.title NOT LIKE '%SPONSOR%'
-      AND e.title NOT LIKE '%Sponsor%'
-      AND (e.summary IS NULL OR (e.summary NOT LIKE '%sponsor%' AND e.summary NOT LIKE '%SPONSOR%' AND e.summary NOT LIKE '%Sponsor%'))
     ORDER BY e.published DESC NULLS LAST
     LIMIT ?
   `).bind(config.maxRank, actualLimit).all<EntryWithFeed>();

@@ -75,38 +75,43 @@ export interface ParsedFeed {
 
 /**
  * Check if a feed item is sponsored content.
- * Matches any variation of "sponsor" (sponsor, sponsored, sponsoring, etc.)
+ * Matches explicit sponsor labels (e.g., "[SPONSORED]", "(SPONSOR)", "SPONSORED:")
  * in title, summary, content, or tags - case insensitive.
  */
 export function isSponsored(item: ParsedFeedItem | Entry | EntryWithFeed): boolean {
-  // Pattern matches: sponsor, sponsored, sponsoring, sponsors, [sponsor], etc.
-  const sponsorPattern = /sponsor/i;
-  
+  const labeledBracketPattern = /[\[(]\s*sponsor(?:ed)?\s*[\])]/i;
+  const labeledPrefixPattern = /^\s*sponsor(?:ed)?\s*:\s*/i;
+  const tagPattern = /^(sponsor|sponsored)$/i;
+
+  const isSponsoredText = (text: string): boolean => {
+    return labeledBracketPattern.test(text) || labeledPrefixPattern.test(text);
+  };
+
   const fieldsToCheck = [
     item.title,
     item.summary,
     item.content,
   ];
-  
+
   // Check text fields
   for (const field of fieldsToCheck) {
-    if (field && sponsorPattern.test(field)) {
+    if (field && isSponsoredText(field)) {
       return true;
     }
   }
-  
+
   // Check tags (handle both array and JSON string formats)
   if (item.tags) {
-    const tagsArray = Array.isArray(item.tags) 
-      ? item.tags 
+    const tagsArray = Array.isArray(item.tags)
+      ? item.tags
       : (() => { try { return JSON.parse(item.tags as string); } catch { return []; } })();
-    
+
     for (const tag of tagsArray) {
-      if (typeof tag === 'string' && sponsorPattern.test(tag)) {
+      if (typeof tag === 'string' && (tagPattern.test(tag) || isSponsoredText(tag))) {
         return true;
       }
     }
   }
-  
+
   return false;
 }
